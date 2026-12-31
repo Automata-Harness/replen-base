@@ -436,6 +436,9 @@ class Confined:
             return
         self.child.kill()
         self.child.wait(timeout=30)
+        for stream in (self.child.stdin, self.child.stdout, self.child.stderr):
+            if stream is not None:
+                stream.close()
         self.child = None
 
 

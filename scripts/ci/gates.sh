@@ -4,6 +4,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONHASHSEED=0
+export PYTHONWARNINGS=error
 sh scripts/gates/shell_lint.sh
 bash scripts/gates/format.sh
 python3 scripts/gates/rust_deps.py

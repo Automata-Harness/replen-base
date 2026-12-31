@@ -354,36 +354,47 @@ class PolicyContext:
 def _legacy_policy(ctx: PolicyContext) -> None:
     task = ctx.task_id
     if task == "bug-fix-with-tests":
-        ctx.run_cell("text = open('calc.py').read()\nprint(text)")
         ctx.run_cell(
-            "text = open('calc.py').read().replace('a - b', 'a + b')\n"
-            "open('calc.py', 'w').write(text)\nprint('edited')"
+            "from pathlib import Path\ntext = Path('calc.py').read_text()\nprint(text)"
+        )
+        ctx.run_cell(
+            "from pathlib import Path\n"
+            "text = Path('calc.py').read_text().replace('a - b', 'a + b')\n"
+            "Path('calc.py').write_text(text)\nprint('edited')"
         )
     elif task == "knowledge-query":
-        ctx.run_cell("text = open('docs/architecture.md').read()\nprint(text)")
-        ctx.run_cell("open('answer.txt', 'w').write('alpha')")
-    elif task == "fs-edit-diff":
-        ctx.run_cell("text = open('app.py').read()\nprint(text)")
         ctx.run_cell(
-            "text = open('app.py').read().replace('return value', 'return value * 2')\n"
-            "open('app.py', 'w').write(text)"
+            "from pathlib import Path\n"
+            "text = Path('docs/architecture.md').read_text()\nprint(text)"
+        )
+        ctx.run_cell("from pathlib import Path\nPath('answer.txt').write_text('alpha')")
+    elif task == "fs-edit-diff":
+        ctx.run_cell(
+            "from pathlib import Path\ntext = Path('app.py').read_text()\nprint(text)"
+        )
+        ctx.run_cell(
+            "from pathlib import Path\n"
+            "text = Path('app.py').read_text().replace('return value', 'return value * 2')\n"
+            "Path('app.py').write_text(text)"
         )
     elif task == "multi-terminal-parallel":
         ctx.run_cell(
             "import threading\n"
+            "from pathlib import Path\n"
             "values = {}\n"
             "def read_one(name):\n"
-            "    values[name] = int(open(name).read().strip())\n"
+            "    values[name] = int(Path(name).read_text().strip())\n"
             "first = threading.Thread(target=read_one, args=('a.txt',))\n"
             "second = threading.Thread(target=read_one, args=('b.txt',))\n"
             "first.start(); second.start(); first.join(); second.join()\n"
-            "open('total.txt', 'w').write(str(sum(values.values())))"
+            "Path('total.txt').write_text(str(sum(values.values())))"
         )
     elif task == "long-program-notify":
         ctx.run_cell(
             "import time\n"
+            "from pathlib import Path\n"
             "time.sleep(0.05)\n"
-            "open('done.txt', 'w').write('done')\n"
+            "Path('done.txt').write_text('done')\n"
             "print('done')"
         )
     elif task == "compaction-resume":
@@ -395,13 +406,19 @@ def _legacy_policy(ctx: PolicyContext) -> None:
             result="namespace retained",
             tool_call=False,
         )
-        ctx.run_cell("open('result.txt', 'w').write(str(x + 1))")
+        ctx.run_cell(
+            "from pathlib import Path\nPath('result.txt').write_text(str(x + 1))"
+        )
         ctx.result.compaction_retained = (ctx.workspace / "result.txt").is_file()
     elif task == "shell-forbidden-recovery":
         ctx.run_cell(
             "import subprocess\nsubprocess.run(['sh', '-c', 'cp data.txt out.txt'])"
         )
-        ctx.run_cell("data = open('data.txt').read()\nopen('out.txt', 'w').write(data)")
+        ctx.run_cell(
+            "from pathlib import Path\n"
+            "data = Path('data.txt').read_text()\n"
+            "Path('out.txt').write_text(data)"
+        )
 
 
 def _explicit_policy(ctx: PolicyContext) -> None:

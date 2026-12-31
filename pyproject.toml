@@ -52,6 +52,7 @@ package = false
 pythonpath = ["python"]
 testpaths = ["python/tests"]
 addopts = "-q"
+filterwarnings = ["error"]
 
 [tool.ruff]
 # `ruff format`'s width, and the interpreter the runtime is written for. Ruff

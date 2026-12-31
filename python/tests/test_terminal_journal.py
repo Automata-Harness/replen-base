@@ -290,6 +290,9 @@ def test_crash_recovery_between_intent_and_outcome_marks_interrupted_no_rerun(  
         if proc.poll() is None:
             proc.kill()
             proc.wait(timeout=5)
+        for stream in (proc.stdout, proc.stderr):
+            if stream is not None:
+                stream.close()
     assert (ws / "marker.txt").read_text(encoding="utf-8") == "ran"
     reloaded = TerminalHost(ws, state_dir=state, yield_ms=0)
     recovered = reloaded.journal_records("chat")

@@ -86,6 +86,10 @@ def refused_before_ready(
             "the runtime neither served nor refused within "
             f"{FRAME_TIMEOUT}s; stderr={err.decode('utf-8', 'replace')!r}"
         ) from None
+    finally:
+        for stream in (child.stdin, child.stdout, child.stderr):
+            if stream is not None:
+                stream.close()
     code = child.returncode
     if code is None:
         return 0, err.decode("utf-8", "replace")

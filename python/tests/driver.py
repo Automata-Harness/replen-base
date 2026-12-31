@@ -255,7 +255,16 @@ class RuntimeProcess:
             raise AssertionError(
                 f"the runtime exited with {code}: {self.stderr_tail()}"
             )
+        self._close_pipes()
         self._child = None
+
+    def _close_pipes(self) -> None:
+        """Close the child's pipe ends after it has exited."""
+        if self._child is None:
+            return
+        for pipe in (self._child.stdin, self._child.stdout):
+            if pipe is not None:
+                pipe.close()
 
     def kill(self) -> None:
         """Kill the runtime the way a lost daemon would: no shutdown, no drain."""
@@ -263,6 +272,7 @@ class RuntimeProcess:
             return
         self._child.send_signal(signal.SIGKILL)
         self._child.wait(timeout=FRAME_TIMEOUT)
+        self._close_pipes()
         self._child = None
 
     def stderr_tail(self) -> str:
