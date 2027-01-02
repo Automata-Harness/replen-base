@@ -46,16 +46,20 @@ if git ls-files -z '*.go' | grep -zq .; then
 fi
 
 if git ls-files -z '*.py' | grep -zq .; then
-    if [ -f pyproject.toml ] && [ -f uv.lock ] && command -v uv >/dev/null 2>&1; then
-        uv run --frozen ruff format --check . || status=1
-    elif command -v ruff >/dev/null 2>&1; then
-        ruff format --check . || status=1
-    elif command -v uvx >/dev/null 2>&1; then
-        uvx --from ruff==0.17.6 ruff format --check . || status=1
-    else
-        echo "format: ruff or uv missing" >&2
+    if [ ! -f pyproject.toml ] || [ ! -f uv.lock ]; then
+        echo "format: pyproject.toml and uv.lock required for pinned ruff" >&2
         exit 2
     fi
+    require uv
+    ruff_version="$(uv run --frozen ruff --version 2>/dev/null)" || {
+        echo "format: pinned ruff unavailable" >&2
+        exit 2
+    }
+    if [ "$ruff_version" != "ruff 0.17.6" ]; then
+        echo "format: expected ruff 0.17.6, got $ruff_version" >&2
+        exit 2
+    fi
+    uv run --frozen ruff format --check . || status=1
 fi
 
 prettier_files=()

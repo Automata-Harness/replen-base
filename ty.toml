@@ -53,5 +53,7 @@ root = ["python", "python/tests", "scripts", "scripts/coord", "fixtures"]
 [src]
 # The build tree, the lanes and the uv environment are not this project's
 # source. `python/tests/fixtures` holds emitted YAML rather than Python, and ty
-# checks no `.yaml` file, so it needs no exclusion of its own.
-exclude = ["target", ".replen/worktrees", ".venv"]
+# checks no `.yaml` file, so it needs no exclusion of its own. Bundled REPL
+# tool copies under extensions/ belong to sibling repositories, and crates/
+# holds Rust test fixture corpora rather than this Python project's sources.
+exclude = ["target", ".replen/worktrees", ".venv", "extensions", "crates"]

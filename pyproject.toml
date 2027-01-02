@@ -82,8 +82,15 @@ extend-exclude = [
   "python/replen_runtime/ai/labels.py",
   "python/replen_runtime/ai/research.py",
   "python/replen_runtime/ai/_stubs.py",
+  # Bundled copies of the four REPL tools are owned and strictly linted in
+  # their sibling repositories, and near-miss Python files under crates/ are
+  # fixture corpora for Rust tests rather than part of this Python project.
+  # Neither tree is edited here; both stay out of this project's Python gate.
+  "extensions/**",
+  "crates/**",
 ]
-# A generated file named directly must be skipped too, not only in a walk.
+# A generated or excluded file named directly must be skipped too, not only
+# in a walk.
 force-exclude = true
 
 [tool.ruff.lint]
